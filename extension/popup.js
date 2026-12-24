@@ -3,9 +3,9 @@
  * Reads stored error data from chrome.storage and renders the appropriate UI state.
  */
 
-// Live backend (deployed on Railway). For local development, change this to
-// "http://localhost:8000" and add it back to host_permissions in manifest.json.
-const API_BASE = "https://azureautofix-production.up.railway.app";
+// The backend runs on your own machine (see Setup in the README). If you host it
+// somewhere else, change this here, in background.js and in manifest.json.
+const API_BASE = "http://localhost:8000";
 
 // Public demo API key for the /fix endpoint. This only gates the endpoint
 // itself — every /fix call still requires the caller's own MS Graph

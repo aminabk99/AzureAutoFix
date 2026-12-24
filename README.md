@@ -101,7 +101,7 @@ A deliberate trade. A fine-tuned encoder is the fashionable answer, but the corp
 
 **Requirements:** Python 3.11+. A Microsoft Entra app registration is needed only for the auto-fix write path (extension / `/fix`) — analysis works without one.
 
-> **Hosting:** the public Railway deployment is offline. The extension still points at it, so to use the extension, run the backend locally and set `API_BASE` in `extension/background.js` and `extension/popup.js` to `http://localhost:8000`.
+> **Hosting:** there is no public deployment at the moment. The extension talks to `http://localhost:8000`, so start the backend (step 2) before you use it.
 
 **1. Clone & install**
 ```bash

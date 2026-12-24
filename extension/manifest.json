@@ -17,7 +17,7 @@
     "https://*.microsoft.com/*",
     "https://*.azure.com/*",
     "https://*.microsoftonline.com/*",
-    "https://azureautofix-production.up.railway.app/*"
+    "http://localhost:8000/*"
   ],
   "content_scripts": [
     {

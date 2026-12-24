@@ -4,9 +4,9 @@
  * Content script messages come here; we call the API and respond.
  */
 
-// Live backend (deployed on Railway). For local development, change this to
-// "http://localhost:8000" and add it back to host_permissions in manifest.json.
-const API_BASE = "https://azureautofix-production.up.railway.app";
+// The backend runs on your own machine (see Setup in the README). If you host it
+// somewhere else, change this here, in popup.js and in manifest.json.
+const API_BASE = "http://localhost:8000";
 
 // Public demo API key for the /fix endpoint. This only gates the endpoint
 // itself — every /fix call still requires the caller's own MS Graph
@@ -78,6 +78,9 @@ async function handleFix(errorCode, analysisResult) {
       }),
     });
     const result = await resp.json();
+    if (!resp.ok || !result.success) {
+      return { success: false, error: result.detail || `API error: ${resp.status}` };
+    }
     chrome.action.setBadgeText({ text: "✓" });
     chrome.action.setBadgeBackgroundColor({ color: "#107c10" });
     return { success: true, result };
