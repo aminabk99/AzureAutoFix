@@ -32,7 +32,7 @@ Watches Microsoft login pages for AADSTS error codes in real time. The instant a
 **Three fix paths:**
 
 - **You fix it** — wrong password, MFA not enrolled, account not provisioned. Exact steps shown inline.
-- **Auto-fix** — given an admin's Graph access token and the target's object ID, the backend calls Microsoft Graph directly (unlock account, add redirect URI, rotate expired secret, …), triggered from the Chrome extension or the `/fix` endpoint. The web app shows the manual portal steps for the same codes.
+- **Auto-fix** — given an admin's Graph access token and the target's object ID, the backend calls Microsoft Graph directly (enable an account, add a redirect URI, create a new app secret, …), triggered from the Chrome extension or the `/fix` endpoint. The web app shows the manual portal steps for the same codes.
 - **Escalate** — generates a pre-filled IT support email. You hit send.
 
 <div align="center"><img src="assets/architecture.svg" alt="Architecture: Chrome extension detects errors, FastAPI backend classifies via a three-tier pipeline and resolves via MS Graph API" width="760" /></div>
@@ -50,7 +50,7 @@ Resolution runs in three tiers. Each tier only sees what the one above it couldn
 | 3 | From-scratch transformer | fallback | model-bound | gated ≥ 0.55 |
 | — | **Abstain** | — | — | 0.00 |
 
-Of the 15 curated codes, 7 are auto-fixable via the Graph API (given an admin token + object ID).
+Of the 15 curated codes, 7 have a Graph API action (given an admin token + object ID). Four make a change: add a redirect URI, force a password reset, enable an account, and create a new app secret. The account-lockout action (AADSTS50053) only revokes sign-in sessions, which does not guarantee the lockout is cleared. The consent and permission actions (AADSTS90094, AADSTS70011) return instructions for an admin.
 
 **Why 350 and not 15.** The original design classified *which error* occurred, which caps coverage at whatever is hand-labelled. The retrieval layer classifies *which remediation applies* instead — there are hundreds of AADSTS codes but only ~20 things you can actually do about them, so the label space stays bounded while coverage grows 23×. `model/build_catalog.py` parses Microsoft's published error reference into `data/aadsts_catalog.json` and auto-labels each code by action.
 
@@ -100,6 +100,8 @@ A deliberate trade. A fine-tuned encoder is the fashionable answer, but the corp
 ## Setup
 
 **Requirements:** Python 3.11+. A Microsoft Entra app registration is needed only for the auto-fix write path (extension / `/fix`) — analysis works without one.
+
+> **Hosting:** the public Railway deployment is offline. The extension still points at it, so to use the extension, run the backend locally and set `API_BASE` in `extension/background.js` and `extension/popup.js` to `http://localhost:8000`.
 
 **1. Clone & install**
 ```bash
@@ -237,7 +239,7 @@ Two workflows run on every push. Neither needs torch, which keeps Quality Gates 
 
 ## Most Interesting
 
-**The `/fix` security model.** Because `/fix` performs real writes against a live Entra tenant, the public deployment requires both a caller-supplied `access_token` (no silent fallback to app-level Graph credentials) and an `X-API-Key`. `/analyze` and `/escalate` stay read-only and open, so the live demo is safe to share without exposing tenant write access. The token is the admin's own — the fix acts as *them*, never with more privilege than they already hold.
+**The `/fix` security model.** Because `/fix` performs real writes against a live Entra tenant, the public deployment requires both a caller-supplied `access_token` (no silent fallback to app-level Graph credentials) and an `X-API-Key`. `/analyze` and `/escalate` stay read-only and open, so a public demo is safe to share without exposing tenant write access. The token is the admin's own — the fix acts as *them*, never with more privilege than they already hold.
 
 ---
 
